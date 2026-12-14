@@ -24,7 +24,7 @@ https://www.youtube.com/@reShaprio
 - Docker, for running reShapr locally
 - reShapr CLI, installed by demo 00
 - [`pv`](https://www.ivarch.com/programs/pv.shtml) (optional, for simulated typing). Without `pv`, demos automatically fall back to `-d` (`DEMO_MAGIC_OPTS="-n -d"` disables simulated typing explicitly).
-- `jq` (optional): demo 06 uses it to filter the artifact list by service, and demo 10 uses it to pretty-print the Inspector output. Without it, demo 06 falls back to `awk` and demo 10 shows raw JSON.
+- `jq` (optional, required by demo 11): demo 06 uses it to filter the artifact list by service, and demo 10 uses it to pretty-print the Inspector output. Without it, demo 06 falls back to `awk` and demo 10 shows raw JSON.
 
 Optional:
 
@@ -75,6 +75,7 @@ npm run demo:stop
 | 08 GitHub GraphQL elicitation secret | `./demos/08-github-graphql-elicitation-secret/demo.sh` | `npm run demo:08` |
 | 09 Open-Meteo OpenAPI Keycloak elicitation | `./demos/09-open-meteo-openapi-keycloak-elicitation/demo.sh` | `npm run demo:09` |
 | 10 Petstore Skills over MCP (reShapr 1.2.0+) | `./demos/10-petstore-skills/demo.sh` | `npm run demo:10` |
+| 11 Kafka to MCP Events (reShapr 1.3.0+, Docker) | `./demos/11-kafka-mcp-events/demo.sh` | `npm run demo:11` |
 
 ## MCP Apps
 

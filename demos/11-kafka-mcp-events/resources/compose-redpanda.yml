@@ -1,0 +1,21 @@
+# Single-node Redpanda (Kafka API) for demo 11, merged into the reShapr stack:
+#   reshapr run -e docker -f ./demos/11-kafka-mcp-events/resources/compose-redpanda.yml
+# Same Compose project as reShapr, so the runtime reaches the broker by name (redpanda:9092): no IP to look up.
+# `reshapr stop` removes it with the rest of the stack.
+services:
+  redpanda:
+    image: docker.io/redpandadata/redpanda:v24.3.7
+    container_name: reshapr-demo-redpanda
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=512M
+      - --kafka-addr=0.0.0.0:9092
+      - --advertise-kafka-addr=redpanda:9092
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
