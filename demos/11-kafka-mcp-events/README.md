@@ -15,7 +15,7 @@ The explainer [MCP Events](https://reshapr.io/docs/explanations/mcp-events/) cov
 
 - Docker. This demo adds a Redpanda broker (Kafka API) to the reShapr Docker Compose stack, so it does not run on Podman or apple/container as is.
 - The reShapr CLI 1.3.0 or later (Demo 00), Node.js for `npx`, and `jq`.
-- A reShapr stack with no `Orders Events API` 1.0.0 Service yet: the demo imports it.
+- A reShapr stack with no `Orders Events API` 1.0.0 Service yet: the demo imports it. On Docker the stack keeps its database between runs (`~/tmp/reshapr-data`), so to run the demo again, delete the Service first: `reshapr service list`, then `reshapr service delete <id>`. A re-import would reuse the existing plan and return a masked key; the demo checks this and stops with the command to run.
 
 ## Run
 

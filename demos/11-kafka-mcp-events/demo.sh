@@ -104,6 +104,15 @@ pei "docker exec ${REDPANDA_CONTAINER} rpk topic create orders.created orders.co
 echo
 pei "reshapr login -u admin -p ${RESHAPR_PASSWORD} -s ${RESHAPR_URL}"
 echo
+# A re-import reuses the existing Configuration Plan and returns a masked key, so start from no Service.
+EXISTING_SERVICE_ID="$(reshapr service list -o json \
+  | jq -r '.[] | select(.name == "Orders Events API" and .version == "1.0.0") | .id')"
+if [[ -n "${EXISTING_SERVICE_ID}" ]]; then
+  echo "The Orders Events API 1.0.0 Service already exists (ID ${EXISTING_SERVICE_ID}), from an earlier run." >&2
+  echo "A new import would reuse its plan and return no usable key. Delete it, then run the demo again:" >&2
+  echo "  reshapr service delete ${EXISTING_SERVICE_ID}" >&2
+  exit 1
+fi
 p "One AsyncAPI 3.0 contract: a send operation (orders are created) and a receive operation (create an order)."
 pei "show_file ${DEMO_DIR}/resources/orders-asyncapi.yaml"
 wait
@@ -112,6 +121,11 @@ p "Import it with a Kafka backend. The filter keeps only the orders of the fooba
 pei "reshapr import -f ${DEMO_DIR}/resources/orders-asyncapi.yaml --be '${BACKEND}' --apiKey -o json > \"\${IMPORT_JSON}\""
 jq '{service: (.service.name + " " + .service.version), endpoints}' "${IMPORT_JSON}"
 KEY="$(jq -r '.configurationPlan.apiKey' "${IMPORT_JSON}")"
+if [[ -z "${KEY}" || "${KEY}" == "null" || "${KEY}" == *"*"* ]]; then
+  echo "The import did not return a usable Exposition key (it reused an existing Configuration Plan)." >&2
+  echo "Delete the Orders Events API 1.0.0 Service and run the demo again." >&2
+  exit 1
+fi
 p "The Exposition key stays in a private temp file: the next commands send it in the x-reshapr-key header."
 wait_for_exposition
 wait
