@@ -20,7 +20,10 @@ ORDER_SERVICE_PID=""
 cleanup() {
   rm -f "${IMPORT_JSON}" "${PAGE_JSON}"
   if [[ -n "${ORDER_SERVICE_PID}" ]]; then
+    # Stop the script and its pipeline; its exit trap then stops the consumer inside the Redpanda container.
     kill "${ORDER_SERVICE_PID}" 2>/dev/null || true
+    pkill -TERM -P "${ORDER_SERVICE_PID}" 2>/dev/null || true
+    wait "${ORDER_SERVICE_PID}" 2>/dev/null || true
   fi
 }
 trap cleanup EXIT
